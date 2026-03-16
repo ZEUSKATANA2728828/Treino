@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Movimento Diário PRO</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0d0a;
+    --bg2: #111511;
+    --bg3: #161d16;
+    --card: #141a14;
+    --card2: #1a221a;
+    --green: #3ddc6a;
+    --green2: #2ab854;
+    --green3: #1a7a36;
+    --green-glow: rgba(61,220,106,0.18);
+    --green-dim: rgba(61,220,106,0.08);
+    --text: #e8f0e8;
+    --text2: #9ab09a;
+    --text3: #5a705a;
+    --border: rgba(61,220,106,0.12);
+    --border2: rgba(61,220,106,0.22);
+    --radius: 18px;
+    --radius2: 12px;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content:'';
+    position:fixed; inset:0;
+    background-image: linear-gradient(rgba(61,220,106,0.025) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(61,220,106,0.025) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events:none; z-index:0;
+  }
+
+  #app { position:relative; z-index:1; }
+
+  /* HEADER */
+  header {
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(12px);
+    background: rgba(10,13,10,0.9);
+    position:sticky; top:0; z-index:100;
+  }
+  .logo {
+    font-family:'Syne',sans-serif;
+    font-weight:800; font-size:1.1rem;
+    letter-spacing:-.02em; color:var(--text);
+  }
+  .logo span { color:var(--green); }
+  .streak-badge {
+    display:flex; align-items:center; gap:6px;
+    background: var(--green-dim);
+    border: 1px solid var(--border2);
+    border-radius:100px; padding:6px 14px;
+    font-size:.8rem; font-weight:500; color:var(--green);
+  }
+
+  /* PAGES */
+  .page { display:none; }
+  .page.active { display:block; animation: pageIn .3s ease; }
+  @keyframes pageIn {
+    from{opacity:0;transform:translateY(8px);}
+    to{opacity:1;transform:translateY(0);}
+  }
+
+  /* ══ HOME ══ */
+  #page-home { min-height:100vh; display:flex; flex-direction:column; }
+
+  .hero {
+    flex:1;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding: 56px 24px 40px; text-align:center; position:relative;
+  }
+  .hero-glow {
+    position:absolute;
+    width:480px; height:480px;
+    background: radial-gradient(circle, rgba(61,220,106,0.1) 0%, transparent 70%);
+    top:50%; left:50%; transform:translate(-50%,-50%);
+    pointer-events:none;
+    animation: pulseGlow 4s ease-in-out infinite;
+  }
+  @keyframes pulseGlow {
+    0%,100%{opacity:.6; transform:translate(-50%,-50%) scale(1);}
+    50%{opacity:1; transform:translate(-50%,-50%) scale(1.1);}
+  }
+  .hero-tag {
+    display:inline-flex; align-items:center; gap:8px;
+    background: var(--green-dim); border: 1px solid var(--border2);
+    border-radius:100px; padding:6px 16px;
+    font-size:.78rem; font-weight:500; color:var(--green);
+    margin-bottom:24px; letter-spacing:.04em; text-transform:uppercase;
+    animation: fadeUp .6s ease both;
+  }
+  .hero-tag .dot {
+    width:6px; height:6px; border-radius:50%;
+    background:var(--green);
+    animation: blink 1.5s ease-in-out infinite;
+  }
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+  .hero h1 {
+    font-family:'Syne',sans-serif;
+    font-size:clamp(2.6rem,8vw,5rem);
+    font-weight:800; line-height:.95;
+    letter-spacing:-.04em; margin-bottom:18px;
+    animation: fadeUp .6s .1s ease both;
+  }
+  .hero h1 em { font-style:normal; color:var(--green); display:block; }
+  .hero p {
+    font-size:1rem; color:var(--text2);
+    max-width:320px; line-height:1.6; margin-bottom:36px;
+    animation: fadeUp .6s .2s ease both;
+  }
+  @keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+
+  .btn-primary {
+    display:inline-flex; align-items:center; gap:10px;
+    background:var(--green); color:#0a0d0a;
+    font-family:'Syne',sans-serif; font-weight:700; font-size:1rem;
+    padding:17px 34px; border-radius:100px; border:none; cursor:pointer;
+    transition:all .2s ease;
+    animation: fadeUp .6s .3s ease both;
+    box-shadow: 0 0 40px rgba(61,220,106,0.22);
+  }
+  .btn-primary:hover{background:var(--green2);transform:translateY(-2px);box-shadow:0 0 60px rgba(61,220,106,.38);}
+  .btn-primary:active{transform:translateY(0);}
+
+  .btn-secondary {
+    display:inline-flex; align-items:center; gap:8px;
+    background:transparent; color:var(--green);
+    font-family:'DM Sans',sans-serif; font-weight:500; font-size:.9rem;
+    padding:13px 26px; border-radius:100px;
+    border:1px solid var(--border2); cursor:pointer; transition:all .2s;
+    animation: fadeUp .6s .4s ease both;
+  }
+  .btn-secondary:hover{background:var(--green-dim);border-color:var(--green);}
+
+  .stats-row {
+    display:grid; grid-template-columns:repeat(3,1fr);
+    gap:1px; background:var(--border);
+    border-top:1px solid var(--border);
+  }
+  .stat-box { background:var(--bg); padding:22px 16px; text-align:center; }
+  .stat-num {
+    font-family:'Syne',sans-serif; font-size:1.8rem; font-weight:800;
+    color:var(--green); display:block;
+  }
+  .stat-lbl {
+    font-size:.7rem; color:var(--text3);
+    text-transform:uppercase; letter-spacing:.08em;
+    margin-top:2px; display:block;
+  }
+
+  /* ══ NAV PILLS ══ */
+  .nav-pills {
+    display:flex; gap:8px; padding:18px 20px 0;
+    overflow-x:auto; scrollbar-width:none;
+  }
+  .nav-pills::-webkit-scrollbar{display:none;}
+  .pill {
+    white-space:nowrap; padding:8px 16px; border-radius:100px;
+    font-size:.8rem; font-weight:500; border:1px solid var(--border);
+    background:transparent; color:var(--text2); cursor:pointer; transition:all .2s;
+  }
+  .pill.active,.pill:hover{background:var(--green-dim);border-color:var(--green);color:var(--green);}
+
+  /* ══ LIBRARY ══ */
+  #page-library { padding-bottom:90px; }
+  .section-header {
+    padding:24px 20px 10px;
+    display:flex; align-items:flex-end; justify-content:space-between;
+  }
+  .section-header h2 {
+    font-family:'Syne',sans-serif; font-size:1.4rem; font-weight:700; letter-spacing:-.02em;
+  }
+  .section-header span{font-size:.8rem;color:var(--text3);}
+
+  .exercise-grid {
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(155px,1fr));
+    gap:10px; padding:0 20px;
+  }
+  .ex-card {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:var(--radius); padding:16px 14px;
+    cursor:pointer; transition:all .2s; position:relative; overflow:hidden;
+  }
+  .ex-card::before {
+    content:''; position:absolute; top:0; left:0; right:0; height:2px;
+    background:linear-gradient(90deg,var(--green),transparent); opacity:0; transition:.2s;
+  }
+  .ex-card:hover{background:var(--card2);border-color:var(--border2);transform:translateY(-3px);box-shadow:0 8px 28px rgba(0,0,0,.4);}
+  .ex-card:hover::before{opacity:1;}
+  .ex-icon{
+    width:40px;height:40px;background:var(--green-dim);
+    border-radius:11px;display:flex;align-items:center;justify-content:center;
+    font-size:1.2rem;margin-bottom:12px;
+  }
+  .ex-name{
+    font-family:'Syne',sans-serif;font-size:.87rem;font-weight:700;
+    letter-spacing:-.01em;margin-bottom:5px;line-height:1.2;
+  }
+  .ex-reps{font-size:.73rem;color:var(--green);font-weight:500;}
+  .ex-desc{
+    font-size:.7rem;color:var(--text3);margin-top:5px;line-height:1.4;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+
+  .category-label {
+    padding:22px 20px 8px;
+    font-family:'Syne',sans-serif;font-size:.7rem;font-weight:700;
+    color:var(--text3);letter-spacing:.12em;text-transform:uppercase;
+    display:flex;align-items:center;gap:10px;
+  }
+  .category-label::after{content:'';flex:1;height:1px;background:var(--border);}
+
+  /* ══ TREINO ══ */
+  #page-treino{padding-bottom:90px;}
+  .treino-hero{
+    padding:26px 20px 18px;
+    background:linear-gradient(180deg,var(--bg3) 0%,transparent 100%);
+    border-bottom:1px solid var(--border);
+  }
+  .treino-hero h2{
+    font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;
+    letter-spacing:-.03em;margin-bottom:3px;
+  }
+  .treino-hero p{font-size:.83rem;color:var(--text2);}
+
+  .generate-btn {
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    width:calc(100% - 40px);margin:18px 20px 0;
+    background:linear-gradient(135deg,var(--green),var(--green2));
+    color:#0a0d0a;font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;
+    padding:17px;border-radius:var(--radius);border:none;cursor:pointer;
+    transition:all .25s;box-shadow:0 4px 24px rgba(61,220,106,0.22);
+  }
+  .generate-btn:hover{transform:translateY(-2px);box-shadow:0 8px 36px rgba(61,220,106,.38);}
+  .generate-btn .icon{font-size:1.3rem;}
+
+  .progress-card {
+    margin:16px 20px 0;background:var(--card);
+    border:1px solid var(--border);border-radius:var(--radius);padding:18px;
+  }
+  .progress-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+  .progress-title{font-family:'Syne',sans-serif;font-size:.9rem;font-weight:700;}
+  .progress-count{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800;color:var(--green);}
+  .progress-bar-wrap{background:var(--bg3);border-radius:100px;height:8px;overflow:hidden;margin-bottom:9px;}
+  .progress-bar-fill{
+    height:100%;background:linear-gradient(90deg,var(--green),var(--green2));
+    border-radius:100px;transition:width .6s cubic-bezier(.4,0,.2,1);position:relative;min-width:0;
+  }
+  .progress-bar-fill.nonzero::after{
+    content:'';position:absolute;right:0;top:50%;transform:translateY(-50%);
+    width:12px;height:12px;background:var(--green);border-radius:50%;box-shadow:0 0 8px var(--green);
+  }
+  .progress-labels{display:flex;justify-content:space-between;font-size:.72rem;color:var(--text3);}
+
+  .treino-list{padding:18px 20px 0;}
+  .treino-list-title{
+    font-family:'Syne',sans-serif;font-size:.7rem;font-weight:700;
+    color:var(--text3);letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px;
+  }
+  .treino-item {
+    display:flex;align-items:center;gap:12px;background:var(--card);
+    border:1px solid var(--border);border-radius:var(--radius2);
+    padding:13px 15px;margin-bottom:9px;cursor:pointer;transition:all .2s;
+  }
+  .treino-item:hover{background:var(--card2);border-color:var(--border2);}
+  .treino-item.done{opacity:.45;}
+  .treino-item.done .check-circle{background:var(--green);border-color:var(--green);color:#0a0d0a;}
+  .treino-item.current{
+    border-color:var(--green);
+    background:linear-gradient(135deg,var(--card2),rgba(61,220,106,0.05));
+    box-shadow:0 0 0 1px var(--green);
+  }
+  .check-circle{
+    width:34px;height:34px;flex-shrink:0;border-radius:50%;
+    border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;
+    font-size:.82rem;transition:.2s;color:var(--text3);
+  }
+  .treino-item-info{flex:1;min-width:0;}
+  .treino-item-name{
+    font-family:'Syne',sans-serif;font-size:.87rem;font-weight:700;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .treino-item-reps{font-size:.73rem;color:var(--text3);margin-top:1px;}
+  .treino-item-badge{
+    font-size:.68rem;font-weight:600;padding:4px 10px;border-radius:100px;
+    background:var(--green-dim);color:var(--green);border:1px solid var(--border);flex-shrink:0;
+  }
+
+  /* COMPLETE BANNER */
+  .complete-banner {
+    margin:16px 20px 0;
+    background:linear-gradient(135deg,rgba(61,220,106,.12),rgba(61,220,106,.04));
+    border:1px solid var(--green);border-radius:var(--radius);
+    padding:22px;text-align:center;display:none;
+  }
+  .complete-banner.show{display:block;animation:fadeUp .5s ease;}
+  .complete-banner .big-emoji{font-size:2.3rem;margin-bottom:10px;display:block;}
+  .complete-banner h3{font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800;color:var(--green);margin-bottom:5px;}
+  .complete-banner p{font-size:.83rem;color:var(--text2);}
+
+  /* EMPTY STATE */
+  .empty-state{text-align:center;padding:50px 20px;color:var(--text3);}
+  .empty-state .big-icon{font-size:3.5rem;margin-bottom:14px;display:block;}
+  .empty-state h3{font-family:'Syne',sans-serif;font-size:1.05rem;color:var(--text2);margin-bottom:7px;}
+  .empty-state p{font-size:.83rem;line-height:1.55;}
+
+  /* ══ MODAL ══ */
+  .modal-overlay {
+    position:fixed;inset:0;background:rgba(0,0,0,.82);
+    backdrop-filter:blur(10px);z-index:200;
+    display:flex;align-items:flex-end;justify-content:center;
+    opacity:0;pointer-events:none;transition:.3s;
+  }
+  .modal-overlay.open{opacity:1;pointer-events:all;}
+  .modal {
+    background:var(--bg3);border:1px solid var(--border2);
+    border-radius:26px 26px 0 0;width:100%;max-width:520px;padding:22px;
+    transform:translateY(100%);transition:.35s cubic-bezier(.4,0,.2,1);
+  }
+  .modal-overlay.open .modal{transform:translateY(0);}
+  .modal-handle{width:38px;height:4px;background:var(--border2);border-radius:100px;margin:0 auto 22px;}
+  .modal-icon{
+    width:76px;height:76px;background:var(--green-dim);border:1px solid var(--border2);
+    border-radius:22px;display:flex;align-items:center;justify-content:center;
+    font-size:2.4rem;margin:0 auto 18px;
+  }
+  .modal h3{
+    font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;
+    text-align:center;letter-spacing:-.03em;margin-bottom:7px;
+  }
+  .modal-reps{text-align:center;font-size:.95rem;color:var(--green);font-weight:600;margin-bottom:10px;}
+  .modal-desc{text-align:center;font-size:.85rem;color:var(--text2);line-height:1.6;margin-bottom:22px;}
+
+  .timer-ring{
+    display:flex;align-items:center;justify-content:center;
+    margin:0 auto 22px;position:relative;width:110px;height:110px;
+  }
+  .timer-ring svg{position:absolute;top:0;left:0;transform:rotate(-90deg);}
+  .timer-ring .ring-bg{fill:none;stroke:var(--bg);stroke-width:6;}
+  .timer-ring .ring-fill{
+    fill:none;stroke:var(--green);stroke-width:6;stroke-linecap:round;
+    stroke-dasharray:283;stroke-dashoffset:0;transition:stroke-dashoffset 1s linear;
+  }
+  .timer-num{font-family:'Syne',sans-serif;font-size:1.9rem;font-weight:800;color:var(--text);}
+
+  .modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .btn-done{
+    background:var(--green);color:#0a0d0a;font-family:'Syne',sans-serif;
+    font-weight:700;font-size:.92rem;padding:15px;border-radius:var(--radius2);
+    border:none;cursor:pointer;transition:.2s;
+  }
+  .btn-done:hover{background:var(--green2);}
+  .btn-skip{
+    background:transparent;color:var(--text2);font-family:'DM Sans',sans-serif;
+    font-weight:500;font-size:.92rem;padding:15px;border-radius:var(--radius2);
+    border:1px solid var(--border);cursor:pointer;transition:.2s;
+  }
+  .btn-skip:hover{border-color:var(--border2);color:var(--text);}
+
+  /* BOTTOM NAV */
+  .bottom-nav{
+    position:fixed;bottom:0;left:0;right:0;
+    background:rgba(10,13,10,0.92);backdrop-filter:blur(16px);
+    border-top:1px solid var(--border);display:flex;z-index:150;
+    padding-bottom:env(safe-area-inset-bottom,0px);
+  }
+  .nav-btn{
+    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:4px;padding:11px 8px;background:none;border:none;cursor:pointer;
+    color:var(--text3);transition:.2s;font-size:.62rem;
+    font-family:'DM Sans',sans-serif;font-weight:500;
+    letter-spacing:.04em;text-transform:uppercase;
+  }
+  .nav-btn .nav-icon{font-size:1.25rem;transition:.2s;}
+  .nav-btn.active,.nav-btn:hover{color:var(--green);}
+  .nav-btn.active .nav-icon{filter:drop-shadow(0 0 5px var(--green));}
+
+  /* CONFETTI */
+  .confetti-piece{
+    position:fixed;border-radius:2px;pointer-events:none;z-index:999;
+    animation:confettiFall 1.2s ease-in forwards;
+  }
+  @keyframes confettiFall{
+    0%{transform:translateY(-20px) rotate(0deg);opacity:1;}
+    100%{transform:translateY(100vh) rotate(720deg);opacity:0;}
+  }
+
+  ::-webkit-scrollbar{width:4px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">Movimento<span>PRO</span></div>
+    <div class="streak-badge">
+      <span>🔥</span>
+      <span id="streak-count">0 dias</span>
+    </div>
+  </header>
+
+  <!-- ═══ HOME PAGE ═══ -->
+  <div id="page-home" class="page active">
+    <section class="hero">
+      <div class="hero-glow"></div>
+      <div class="hero-tag"><span class="dot"></span> Para iniciantes &amp; emagrecimento</div>
+      <h1>Movimento<em>Diário PRO</em></h1>
+      <p>Comece sua jornada de emagrecimento com exercícios em casa. Simples, eficiente e no seu ritmo.</p>
+      <button class="btn-primary" onclick="goPage('page-treino')">
+        Começar treino &nbsp;→
+      </button>
+      <div style="height:14px"></div>
+      <button class="btn-secondary" onclick="goPage('page-library')">Ver todos os exercícios</button>
+    </section>
+    <div class="stats-row">
+      <div class="stat-box">
+        <span class="stat-num" id="stat-total">0</span>
+        <span class="stat-lbl">Treinos</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-num" id="stat-ex">0</span>
+        <span class="stat-lbl">Exercícios</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-num" id="stat-min">0</span>
+        <span class="stat-lbl">Minutos</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ LIBRARY PAGE ═══ -->
+  <div id="page-library" class="page">
+    <div class="section-header">
+      <h2>Biblioteca</h2>
+      <span id="lib-count">0 exercícios</span>
+    </div>
+    <div class="nav-pills" id="cat-pills"></div>
+    <div id="library-content"></div>
+  </div>
+
+  <!-- ═══ TREINO PAGE ═══ -->
+  <div id="page-treino" class="page">
+    <div class="treino-hero">
+      <h2>Treino do Dia</h2>
+      <p>Gere um treino personalizado e acompanhe seu progresso.</p>
+    </div>
+
+    <button class="generate-btn" onclick="gerarTreino()">
+      <span class="icon">⚡</span>
+      Gerar Treino do Dia
+    </button>
+
+    <div class="progress-card">
+      <div class="progress-top">
+        <span class="progress-title">Progresso do Treino</span>
+        <span class="progress-count"><span id="ex-done">0</span>/<span id="ex-total">0</span></span>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+      <div class="progress-labels">
+        <span id="progress-pct">0% concluído</span>
+        <span id="progress-time">— min restantes</span>
+      </div>
+    </div>
+
+    <div class="complete-banner" id="complete-banner">
+      <span class="big-emoji">🏆</span>
+      <h3>Treino concluído!</h3>
+      <p>Incrível! Você completou todos os exercícios de hoje. Continue assim!</p>
+    </div>
+
+    <div class="treino-list">
+      <div class="treino-list-title">Exercícios do treino</div>
+      <div id="treino-items">
+        <div class="empty-state">
+          <span class="big-icon">⚡</span>
+          <h3>Pronto para se mover?</h3>
+          <p>Clique em "Gerar Treino do Dia" para criar seu treino de 10 a 20 minutos.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end #app -->
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="goPage('page-home')" data-page="page-home">
+    <span class="nav-icon">🏠</span>Início
+  </button>
+  <button class="nav-btn" onclick="goPage('page-treino')" data-page="page-treino">
+    <span class="nav-icon">⚡</span>Treino
+  </button>
+  <button class="nav-btn" onclick="goPage('page-library')" data-page="page-library">
+    <span class="nav-icon">📚</span>Exercícios
+  </button>
+</nav>
+
+<!-- EXERCISE MODAL -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-icon" id="modal-icon">🏃</div>
+    <h3 id="modal-name">Exercício</h3>
+    <div class="modal-reps" id="modal-reps"></div>
+    <div class="modal-desc" id="modal-desc"></div>
+    <div class="timer-ring">
+      <svg width="110" height="110" viewBox="0 0 110 110">
+        <circle class="ring-bg" cx="55" cy="55" r="45"/>
+        <circle class="ring-fill" id="timer-ring-fill" cx="55" cy="55" r="45"/>
+      </svg>
+      <span class="timer-num" id="timer-num">30</span>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-done" onclick="marcarFeito()">✓ &nbsp;Feito!</button>
+      <button class="btn-skip" onclick="fecharModal()">Pular</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ════════════════════════════════════════
+   DATA
+════════════════════════════════════════ */
+const EXERCISES = {
+  "Leve / Aquecimento": [
+    { name:"Caminhada no Lugar", icon:"🚶", reps:"2 minutos", desc:"Marche no lugar levantando os joelhos suavemente. Ideal para aquecer sem impacto nas articulações.", time:120 },
+    { name:"Caminhada Rápida", icon:"🚶‍♀️", reps:"3 minutos", desc:"Acelere o passo no lugar, balançando os braços com energia. Ótimo para elevar a frequência cardíaca.", time:180 },
+    { name:"Polichinelos Lentos", icon:"⭐", reps:"15 repetições", desc:"Abra braços e pernas ao mesmo tempo em ritmo lento e controlado. Fácil para iniciantes.", time:30 },
+    { name:"Elevação de Joelhos", icon:"🦵", reps:"20 alternados", desc:"Em pé, eleve um joelho até a cintura, alternando os lados. Mantenha o core firme e respire.", time:30 },
+    { name:"Corrida Parada Leve", icon:"🏃", reps:"1 minuto", desc:"Corra no lugar em ritmo suave, sem impacto forte no chão. Bom para iniciantes.", time:60 },
+    { name:"Step no Lugar", icon:"👣", reps:"2 minutos", desc:"Suba e desça um degrau ou superfície elevada alternando os pés em ritmo constante.", time:120 },
+  ],
+  "Pernas": [
+    { name:"Agachamento", icon:"🏋️", reps:"15 repetições", desc:"Pés na largura dos ombros, desça como se fosse sentar numa cadeira. Costas retas, olhar à frente.", time:40 },
+    { name:"Meio Agachamento", icon:"🦿", reps:"20 repetições", desc:"Agachamento pela metade — ideal para iniciantes. Menos esforço no joelho, mesmos benefícios.", time:35 },
+    { name:"Agachamento Lento", icon:"⏱️", reps:"10 repetições", desc:"Desça em 4 segundos, pause 1s no fundo e suba devagar. Maximiza o esforço muscular.", time:60 },
+    { name:"Avanço Alternado", icon:"🦵", reps:"10 por perna", desc:"Dê um passo grande à frente e dobre o joelho em 90°. Alterne as pernas mantendo equilíbrio.", time:40 },
+    { name:"Elevação de Panturrilha", icon:"👟", reps:"25 repetições", desc:"Em pé, fique na ponta dos pés e desça devagar. Pode usar a parede de apoio se necessário.", time:30 },
+  ],
+  "Abdômen": [
+    { name:"Abdominal Simples", icon:"🔥", reps:"15 repetições", desc:"Deitado, joelhos dobrados, mãos atrás da cabeça. Suba apenas os ombros do chão.", time:35 },
+    { name:"Abdominal Curto", icon:"💪", reps:"20 repetições", desc:"Versão menor do abdominal, com movimento de apenas 10–15 cm. Ótimo para iniciantes.", time:30 },
+    { name:"Abdominal Bicicleta", icon:"🚴", reps:"20 alternados", desc:"Cotovelo ao joelho oposto em movimento rotacional. Trabalha os oblíquos laterais.", time:40 },
+    { name:"Abdominal Reverso", icon:"🔄", reps:"12 repetições", desc:"Deitado, leve os joelhos ao peito usando o abdômen. Foco na parte inferior da barriga.", time:35 },
+    { name:"Elevação de Pernas", icon:"🦶", reps:"12 repetições", desc:"Deitado, pernas retas, eleve até 90° e desça devagar sem deixar tocar o chão.", time:40 },
+  ],
+  "Resistência": [
+    { name:"Prancha", icon:"🧱", reps:"30 segundos", desc:"Apoio nos antebraços ou mãos, corpo reto como uma tábua. Respire normalmente e não prenda.", time:30 },
+    { name:"Prancha Lateral", icon:"↔️", reps:"20s cada lado", desc:"Apoio em um antebraço, corpo em linha reta de lado. Quadril não cai, olhar à frente.", time:40 },
+    { name:"Mountain Climber", icon:"🧗", reps:"20 alternados", desc:"Posição de prancha alta, leve os joelhos ao peito alternando em ritmo constante e controlado.", time:35 },
+  ],
+  "Cardio": [
+    { name:"Jumping Jacks", icon:"🌟", reps:"30 repetições", desc:"Polichinelos em ritmo acelerado. Excelente queima de calorias para quem quer emagrecer.", time:40 },
+    { name:"Corrida Parada Rápida", icon:"💨", reps:"1 minuto", desc:"Corra no lugar o mais rápido possível, elevando bem os joelhos. Máxima queima calórica.", time:60 },
+    { name:"Burpees Leves", icon:"🌊", reps:"8 repetições", desc:"Versão simplificada: agache, mãos no chão, joelhos ao peito, levante e palmas acima da cabeça.", time:60 },
+  ]
+};
+
+/* ════════════════════════════════════════
+   STATE
+════════════════════════════════════════ */
+let treinoAtual = [];
+let exDone = 0;
+let modalInTreino = false;
+let modalTreinoIndex = -1;
+let currentExData = null;
+let timerInterval = null;
+let timerSeconds = 0;
+let timerTotal = 0;
+const CIRCUM = 2 * Math.PI * 45; // r=45
+
+/* ════════════════════════════════════════
+   STORAGE
+════════════════════════════════════════ */
+function loadStats() {
+  try {
+    return JSON.parse(localStorage.getItem('mdpro_stats') || 'null') ||
+      { total:0, exercicios:0, minutos:0, streak:0, lastDate:"" };
+  } catch(e) {
+    return { total:0, exercicios:0, minutos:0, streak:0, lastDate:"" };
+  }
+}
+function saveStats(s) {
+  localStorage.setItem('mdpro_stats', JSON.stringify(s));
+}
+function updateStreak() {
+  const s = loadStats();
+  const today = new Date().toDateString();
+  if (s.lastDate !== today) {
+    const yesterday = new Date(Date.now() - 86400000).toDateString();
+    s.streak = (s.lastDate === yesterday) ? s.streak + 1 : 1;
+    s.lastDate = today;
+    saveStats(s);
+  }
+  const el = document.getElementById('streak-count');
+  if (el) el.textContent = s.streak + (s.streak === 1 ? ' dia' : ' dias');
+}
+function renderHomeStats() {
+  const s = loadStats();
+  document.getElementById('stat-total').textContent = s.total;
+  document.getElementById('stat-ex').textContent = s.exercicios;
+  document.getElementById('stat-min').textContent = s.minutos;
+}
+
+/* ════════════════════════════════════════
+   NAVIGATION
+════════════════════════════════════════ */
+function goPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.page === id);
+  });
+  if (id === 'page-home') renderHomeStats();
+  if (id === 'page-library') renderLibrary();
+}
+
+/* ════════════════════════════════════════
+   LIBRARY
+════════════════════════════════════════ */
+let activeCategory = 'Todas';
+
+function renderLibrary() {
+  const cats = ['Todas', ...Object.keys(EXERCISES)];
+  const pillsEl = document.getElementById('cat-pills');
+  pillsEl.innerHTML = cats.map(c =>
+    `<button class="pill${c === activeCategory ? ' active' : ''}" onclick="filterCat('${c}')">${c}</button>`
+  ).join('');
+
+  const content = document.getElementById('library-content');
+  content.innerHTML = '';
+  let total = 0;
+
+  Object.entries(EXERCISES).forEach(([cat, exs]) => {
+    if (activeCategory !== 'Todas' && activeCategory !== cat) return;
+    total += exs.length;
+    const catDiv = document.createElement('div');
+    catDiv.className = 'category-label';
+    catDiv.textContent = cat;
+    content.appendChild(catDiv);
+
+    const grid = document.createElement('div');
+    grid.className = 'exercise-grid';
+    exs.forEach(e => {
+      const card = document.createElement('div');
+      card.className = 'ex-card';
+      card.innerHTML = `
+        <div class="ex-icon">${e.icon}</div>
+        <div class="ex-name">${e.name}</div>
+        <div class="ex-reps">${e.reps}</div>
+        <div class="ex-desc">${e.desc}</div>
+      `;
+      card.addEventListener('click', () => openModal(e, false));
+      grid.appendChild(card);
+    });
+    content.appendChild(grid);
+  });
+  document.getElementById('lib-count').textContent = total + ' exercícios';
+}
+
+function filterCat(cat) {
+  activeCategory = cat;
+  renderLibrary();
+}
+
+/* ════════════════════════════════════════
+   GERAR TREINO
+════════════════════════════════════════ */
+function gerarTreino() {
+  const all = Object.values(EXERCISES).flat();
+  const shuffled = [...all].sort(() => Math.random() - 0.5);
+  const count = 6 + Math.floor(Math.random() * 5); // 6–10 ex (~10–20min)
+  treinoAtual = shuffled.slice(0, count);
+  exDone = 0;
+  document.getElementById('complete-banner').classList.remove('show');
+  renderTreinoList();
+  updateProgress();
+}
+
+function renderTreinoList() {
+  const container = document.getElementById('treino-items');
+  container.innerHTML = '';
+  treinoAtual.forEach((e, i) => {
+    const item = document.createElement('div');
+    item.className = 'treino-item' + (i === exDone ? ' current' : '') + (i < exDone ? ' done' : '');
+    item.id = 'titem-' + i;
+
+    const circle = document.createElement('div');
+    circle.className = 'check-circle';
+    circle.id = 'check-' + i;
+    circle.textContent = i < exDone ? '✓' : (i + 1);
+
+    const info = document.createElement('div');
+    info.className = 'treino-item-info';
+    info.innerHTML = `<div class="treino-item-name">${e.icon} ${e.name}</div>
+                      <div class="treino-item-reps">${e.reps}</div>`;
+
+    const badge = document.createElement('div');
+    badge.className = 'treino-item-badge';
+    badge.textContent = Math.ceil(e.time / 60) + ' min';
+
+    item.appendChild(circle);
+    item.appendChild(info);
+    item.appendChild(badge);
+    item.addEventListener('click', () => openModal(e, i));
+    container.appendChild(item);
+  });
+}
+
+function updateProgress() {
+  const total = treinoAtual.length;
+  const pct = total ? Math.round(exDone / total * 100) : 0;
+  const timeLeft = treinoAtual.slice(exDone).reduce((a, e) => a + e.time, 0);
+  const minsLeft = Math.ceil(timeLeft / 60);
+
+  document.getElementById('ex-done').textContent = exDone;
+  document.getElementById('ex-total').textContent = total;
+
+  const fill = document.getElementById('progress-fill');
+  fill.style.width = pct + '%';
+  fill.classList.toggle('nonzero', pct > 0);
+
+  document.getElementById('progress-pct').textContent = pct + '% concluído';
+  document.getElementById('progress-time').textContent = total ? minsLeft + ' min restantes' : '— min restantes';
+}
+
+/* ════════════════════════════════════════
+   MODAL & TIMER
+════════════════════════════════════════ */
+function openModal(ex, treinoIndex) {
+  currentExData = ex;
+  modalInTreino = (treinoIndex !== false && treinoIndex !== undefined);
+  modalTreinoIndex = modalInTreino ? treinoIndex : -1;
+
+  document.getElementById('modal-icon').textContent = ex.icon;
+  document.getElementById('modal-name').textContent = ex.name;
+  document.getElementById('modal-reps').textContent = ex.reps;
+  document.getElementById('modal-desc').textContent = ex.desc;
+
+  iniciarTimer(ex.time);
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function fecharModal() {
+  pararTimer();
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+
+// Close on backdrop click
+document.getElementById('modal-overlay').addEventListener('click', function(e) {
+  if (e.target === this) fecharModal();
+});
+
+function iniciarTimer(secs) {
+  pararTimer();
+  timerSeconds = secs;
+  timerTotal = secs;
+  renderTimer();
+  timerInterval = setInterval(() => {
+    timerSeconds--;
+    if (timerSeconds < 0) timerSeconds = 0;
+    renderTimer();
+    if (timerSeconds <= 0) pararTimer();
+  }, 1000);
+}
+
+function renderTimer() {
+  const pct = timerTotal > 0 ? timerSeconds / timerTotal : 0;
+  const offset = CIRCUM * (1 - pct);
+  document.getElementById('timer-ring-fill').style.strokeDashoffset = offset;
+  document.getElementById('timer-num').textContent = timerSeconds;
+}
+
+function pararTimer() {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+}
+
+/* ════════════════════════════════════════
+   MARCAR FEITO
+════════════════════════════════════════ */
+function marcarFeito() {
+  pararTimer();
+  fecharModal();
+
+  if (!modalInTreino || modalTreinoIndex < 0) return;
+
+  const idx = modalTreinoIndex;
+  exDone = Math.max(exDone, idx + 1);
+
+  // Style done item
+  const item = document.getElementById('titem-' + idx);
+  if (item) { item.classList.add('done'); item.classList.remove('current'); }
+  const check = document.getElementById('check-' + idx);
+  if (check) { check.textContent = '✓'; }
+
+  // Style next item
+  const nextItem = document.getElementById('titem-' + (idx + 1));
+  if (nextItem) nextItem.classList.add('current');
+
+  updateProgress();
+
+  // Persist
+  const s = loadStats();
+  s.exercicios++;
+  s.minutos += Math.ceil(currentExData.time / 60);
+  if (exDone >= treinoAtual.length && treinoAtual.length > 0) {
+    s.total++;
+    document.getElementById('complete-banner').classList.add('show');
+    setTimeout(spawnConfetti, 100);
+  }
+  saveStats(s);
+  updateStreak();
+  renderHomeStats();
+}
+
+/* ════════════════════════════════════════
+   CONFETTI
+════════════════════════════════════════ */
+function spawnConfetti() {
+  const colors = ['#3ddc6a','#2ab854','#a8ffbf','#ffffff','#1a7a36','#e0ffe8'];
+  for (let i = 0; i < 70; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      const size = 6 + Math.random() * 9;
+      el.style.cssText = `
+        left:${Math.random() * 100}vw;
+        top:0;
+        background:${colors[Math.floor(Math.random() * colors.length)]};
+        width:${size}px;
+        height:${size}px;
+        animation-duration:${0.9 + Math.random() * 0.8}s;
+        animation-delay:${Math.random() * 0.5}s;
+        border-radius:${Math.random() > 0.5 ? '50%' : '2px'};
+      `;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 2200);
+    }, i * 18);
+  }
+}
+
+/* ════════════════════════════════════════
+   INIT
+════════════════════════════════════════ */
+updateStreak();
+renderHomeStats();
+document.getElementById('timer-ring-fill').style.strokeDasharray = CIRCUM;
+</script>
+</body>
+        </html>
